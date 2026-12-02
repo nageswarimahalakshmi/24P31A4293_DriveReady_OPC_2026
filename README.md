@@ -44,6 +44,21 @@ The program guides engineers from foundational LLM mechanics (temperature, promp
 │   ├── README.md                  # Comprehensive documentation for Day 6
 │   └── task.py                    # Implementation: Multi-agent routing with LangGraph, specialized sub-agents & streaming
 │
+├── Day-7/
+│   ├── README.md                  # Comprehensive documentation for Day 7
+│   ├── app.py                     # Interactive CLI runner & HITL interrupt/resume loop
+│   ├── graph.py                   # LangGraph HITL approval workflow & InMemorySaver checkpointer
+│   ├── schemas.py                 # Pydantic VaradaivamInquiry hand-off schema & VaradaivamState TypedDict
+│   └── tools.py                   # LLM configuration, VARADAIVAM_TIERS pricing & CSV persistence
+│
+├── Day-8/
+│   ├── README.md                  # Comprehensive documentation for Day 8
+│   ├── ROLE_CARDS.md              # Explicit role, tool, read/write & guardrail contracts
+│   ├── app.py                     # CLI runner, logging setup (team.log) & HITL resume handler
+│   ├── team.py                    # Supervisor StateGraph, TeamState & routing edges
+│   ├── agents.py                  # Worker nodes, Inquiry schemas & owner_approval
+│   └── tools.py                   # Persistent ChromaDB RAG, TIERS pricing & CSV logger
+│
 ├── varadaivam_kb.py               # Standalone 24-herb knowledge base & semantic retrieval engine
 ├── app.py                         # Production multi-agent LangGraph application
 ├── test_varadaivam.py             # 6-scenario end-to-end evaluation harness
@@ -62,25 +77,26 @@ The program guides engineers from foundational LLM mechanics (temperature, promp
 | **Day 4** | **Tool Calling, Integrations & Agent Tracing** | • Custom `@tool` definition (`get_pack_pricing`, `is_open`)<br>• Pydantic extraction with `with_structured_output`<br>• External Google Sheets persistence via `gspread`<br>• Autonomous agent tracing (`create_agent`) & validation error recovery | [`Day-4/task.py`](Day-4/task.py) | [**Day-4 Documentation**](Day-4/README.md) |
 | **Day 5** | **RAG, LangGraph Checkpointing & Multi-Session Agents** | • Vector knowledge ingestion with `SentenceTransformer('all-MiniLM-L6-v2')`<br>• RAG search tool (`search_varadaivam_kb`) with keyword fallback<br>• LangGraph `InMemorySaver` memory checkpointing<br>• Multi-tenant session isolation (Rajesh vs Priya)<br>• Full regression sign-off suite | [`Day-5/task.py`](Day-5/task.py) | [**Day-5 Documentation**](Day-5/README.md) |
 | **Day 6** | **Multi-Agent Routing & Graph Streaming** | • Workflow blueprint & decision diamond design<br>• Intent classification node (`Intent` schema)<br>• Specialized sub-agents (`faq_agent` & `booking_agent`)<br>• LangGraph `StateGraph` with conditional routing<br>• Streaming 6-scenario trace evaluation | [`Day-6/task.py`](Day-6/task.py) | [**Day-6 Documentation**](Day-6/README.md) |
+| **Day 7** | **HITL Approval, Role-Split Graph & Local CLI** | • Modular Python codebase (`app.py`, `graph.py`, `schemas.py`, `tools.py`)<br>• `.env` & `.gitignore` secrets hygiene<br>• Role split (`intake_support` vs `opc_operations`)<br>• Typed Pydantic hand-off schema (`VaradaivamInquiry`)<br>• LangGraph `interrupt()` & `Command(resume=...)` founder approval<br>• Approved CSV persistence (`data/varadaivam_inquiries.csv`) & side-effect safety | [`Day-7/app.py`](Day-7/app.py) | [**Day-7 Documentation**](Day-7/README.md) |
+| **Day 8** | **Supervisor Multi-Agent Team & Persistent RAG** | • Explicit role contracts (`ROLE_CARDS.md`) for 3 team roles<br>• Persistent ChromaDB FAQ store (`data/chroma`) & domain tools<br>• Supervisor `StateGraph` (`supervisor` + `Decision` router)<br>• Hybrid deterministic termination & `recursion_limit: 15` safeguards<br>• Dual logging (`team.log`), HITL receipts & loop prevention | [`Day-8/app.py`](Day-8/app.py) | [**Day-8 Documentation**](Day-8/README.md) |
 
 ---
 
 ## 🛠️ Global Tech Stack & Prerequisites
 
 * **Python:** 3.10+
-* **LLM Model:** Google Gemini (`gemini-2.5-flash` / `gemini-3.5-flash-lite`)
+* **LLM Model:** Google Gemini (`gemini-2.5-flash`)
 * **Frameworks & SDKs:**
-  * `langgraph`
-  * `langchain` / `langchain-core`
+  * `langgraph` & `langchain` / `langchain-core`
   * `langchain-google-genai`
-  * `sentence-transformers` & `numpy`
-  * `pydantic`
+  * `chromadb` & `sentence-transformers` & `numpy`
+  * `pydantic` & `python-dotenv`
   * `gspread` & `google-auth`
 
 ### Installation
 
 ```bash
-pip install -q langgraph langchain langchain-core langchain-google-genai pydantic gspread google-auth sentence-transformers numpy python-dotenv
+pip install -q chromadb langgraph langchain langchain-core langchain-google-genai pydantic python-dotenv gspread google-auth sentence-transformers numpy
 ```
 
 ### Environment Variable Setup
@@ -91,6 +107,8 @@ Set your Gemini API key in `.env` or your terminal:
 # On Windows (PowerShell):
 $env:GEMINI_API_KEY="your-gemini-api-key"
 ```
+
+> ⚠️ **Security Warning:** Never hardcode or commit API keys into source code or Git repositories.
 
 ---
 
@@ -107,19 +125,25 @@ Throughout this repository, all tasks apply real-world enterprise engineering pr
   * Deterministic pricing and consultation slot booking.
   * Guardrails declining unverified claims (*"I'll check with the Varadaivam Ayurvedic wellness team"*).
   * Seamless bilingual engagement in English and Telugu.
-  * Complete multi-turn context retention via `InMemorySaver`.
+  * Complete multi-turn context retention via `InMemorySaver` and founder HITL sign-off via `interrupt()`.
 
 ---
 
 ## 🚀 Running the Tasks
 
-1. **Run Any Specific Day:**
+1. **Local CLI Execution:**
+   Navigate into a day folder and run its entrypoint (`task.py` for Days 1–6, or `app.py` for Days 7–8):
    ```bash
+   # Days 1–6
    cd Day-6
    python task.py
+
+   # Days 7–8 (HITL & Supervisor Multi-Agent CLI)
+   cd Day-8
+   python app.py
    ```
 
-2. **Run the Complete Multi-Agent Evaluation Suite:**
+2. **Run the Complete Standalone Evaluation Suite:**
    ```bash
    python test_varadaivam.py
    ```
